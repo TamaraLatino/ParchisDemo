@@ -4,9 +4,11 @@
  */
 package view;
 
+import controller.ControladorJuego;
+
 /**
  *
- * @author tamar
+ * @author tamara
  */
 public class GUIInicio extends javax.swing.JFrame {
     
@@ -29,11 +31,11 @@ public class GUIInicio extends javax.swing.JFrame {
     private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
-        jComboBox1 = new javax.swing.JComboBox<>();
+        comboColor = new javax.swing.JComboBox<>();
         btnJugar = new javax.swing.JButton();
-        jButton2 = new javax.swing.JButton();
-        jButton3 = new javax.swing.JButton();
-        jButton4 = new javax.swing.JButton();
+        btnCreditos = new javax.swing.JButton();
+        btnInstruciones = new javax.swing.JButton();
+        btnHistoria = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -45,48 +47,57 @@ public class GUIInicio extends javax.swing.JFrame {
         jLabel2.setAutoscrolls(true);
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 120, -1, -1));
 
-        jComboBox1.setBackground(new java.awt.Color(51, 204, 255));
-        jComboBox1.setFont(new java.awt.Font("Segoe UI Black", 0, 18)); // NOI18N
-        jComboBox1.setForeground(new java.awt.Color(0, 0, 0));
-        jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Azul", "Verde", "Amarillo", "Rojo" }));
-        getContentPane().add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 120, -1, -1));
+        comboColor.setBackground(new java.awt.Color(51, 204, 255));
+        comboColor.setFont(new java.awt.Font("Segoe UI Black", 0, 18)); // NOI18N
+        comboColor.setForeground(new java.awt.Color(0, 0, 0));
+        comboColor.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Azul", "Verde", "Amarillo", "Rojo" }));
+        getContentPane().add(comboColor, new org.netbeans.lib.awtextra.AbsoluteConstraints(260, 120, -1, -1));
 
         btnJugar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Imágenes de referencia-20251014/boton.png"))); // NOI18N
-        btnJugar.setActionCommand("");
         btnJugar.setBorderPainted(false);
         btnJugar.setContentAreaFilled(false);
+        btnJugar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnJugarActionPerformed(evt);
+            }
+        });
         getContentPane().add(btnJugar, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 210, 250, 110));
 
-        jButton2.setBackground(new java.awt.Color(0, 0, 51));
-        jButton2.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
-        jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Creditos");
-        jButton2.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createCompoundBorder(), javax.swing.BorderFactory.createCompoundBorder()));
-        jButton2.addActionListener(new java.awt.event.ActionListener() {
+        btnCreditos.setBackground(new java.awt.Color(0, 0, 51));
+        btnCreditos.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        btnCreditos.setForeground(new java.awt.Color(255, 255, 255));
+        btnCreditos.setText("Creditos");
+        btnCreditos.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createCompoundBorder(), javax.swing.BorderFactory.createCompoundBorder()));
+        btnCreditos.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton2ActionPerformed(evt);
+                btnCreditosActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 350, 100, 30));
+        getContentPane().add(btnCreditos, new org.netbeans.lib.awtextra.AbsoluteConstraints(70, 350, 100, 30));
 
-        jButton3.setBackground(new java.awt.Color(51, 204, 255));
-        jButton3.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
-        jButton3.setForeground(new java.awt.Color(0, 0, 0));
-        jButton3.setText("Instruciones");
-        jButton3.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createCompoundBorder(), javax.swing.BorderFactory.createCompoundBorder()));
-        getContentPane().add(jButton3, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 400, 150, 30));
-
-        jButton4.setBackground(new java.awt.Color(0, 0, 51));
-        jButton4.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
-        jButton4.setForeground(new java.awt.Color(255, 255, 255));
-        jButton4.setText("Historia");
-        jButton4.setBorder(javax.swing.BorderFactory.createCompoundBorder());
-        jButton4.addActionListener(new java.awt.event.ActionListener() {
+        btnInstruciones.setBackground(new java.awt.Color(51, 204, 255));
+        btnInstruciones.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        btnInstruciones.setForeground(new java.awt.Color(0, 0, 0));
+        btnInstruciones.setText("Instruciones");
+        btnInstruciones.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createCompoundBorder(), javax.swing.BorderFactory.createCompoundBorder()));
+        btnInstruciones.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton4ActionPerformed(evt);
+                btnInstrucionesActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 350, 90, 30));
+        getContentPane().add(btnInstruciones, new org.netbeans.lib.awtextra.AbsoluteConstraints(170, 400, 150, 30));
+
+        btnHistoria.setBackground(new java.awt.Color(0, 0, 51));
+        btnHistoria.setFont(new java.awt.Font("Segoe UI Black", 0, 12)); // NOI18N
+        btnHistoria.setForeground(new java.awt.Color(255, 255, 255));
+        btnHistoria.setText("Historia");
+        btnHistoria.setBorder(javax.swing.BorderFactory.createCompoundBorder());
+        btnHistoria.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHistoriaActionPerformed(evt);
+            }
+        });
+        getContentPane().add(btnHistoria, new org.netbeans.lib.awtextra.AbsoluteConstraints(330, 350, 90, 30));
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Imágenes de referencia-20251014/imgInicio_1.png"))); // NOI18N
         jLabel1.setBorder(javax.swing.BorderFactory.createCompoundBorder());
@@ -95,21 +106,53 @@ public class GUIInicio extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    private void btnHistoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoriaActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton4ActionPerformed
+    }//GEN-LAST:event_btnHistoriaActionPerformed
 
-    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    private void btnJugarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJugarActionPerformed
+       int idCombo = comboColor.getSelectedIndex();
+       int colorId = 0;
+       
+       if (idCombo == 0 ){
+       colorId = 0;//rojo
+       }
+       else if(idCombo==1){
+           colorId= 1;//amarillo
+       }else if (idCombo== 2){
+           colorId = 2;
+       }else {
+           colorId = 3;
+       }
+
+
+
+//los colores que faltan IMPORTANTE
+       ControladorJuego control = new ControladorJugador (colorId);
+       GUIJuego juego= new GUIJuego(control);
+       juego.setLocationRelativeTo(null);
+       juego.setVisible(true);
+       
+//       new controller.ControladorJuego(juego.getPanelTablero(),juego.getPanelControl(), colorId);
+//       new controller.ControladorJuego(juego.getPanelControl1(),juego.getPanelTablero1(), colorId);
+       this.setVisible(false);
+    }//GEN-LAST:event_btnJugarActionPerformed
+
+    private void btnCreditosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreditosActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_btnCreditosActionPerformed
+
+    private void btnInstrucionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInstrucionesActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_btnInstrucionesActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnCreditos;
+    private javax.swing.JButton btnHistoria;
+    private javax.swing.JButton btnInstruciones;
     private javax.swing.JButton btnJugar;
-    private javax.swing.JButton jButton2;
-    private javax.swing.JButton jButton3;
-    private javax.swing.JButton jButton4;
-    private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JComboBox<String> comboColor;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     // End of variables declaration//GEN-END:variables
