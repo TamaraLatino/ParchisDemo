@@ -5,20 +5,30 @@
 package view;
 
 import controller.ControladorJuego;
+import model.Sonidos;
+import view.GUICreditos;
+import view.GUIHistoria;
+import view.GUIInstruciones;
+import view.GUIJuego;
 
 /**
  *
  * @author tamara
  */
+
 public class GUIInicio extends javax.swing.JFrame {
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GUIInicio.class.getName());
+    
 
     /**
      * Creates new form GUIInicio
      */
+    private Sonidos sonido;
+    
     public GUIInicio() {
         initComponents();
+        sonido = new Sonidos();
+        sonido.musicaFondoPricipal();
     }
 
     /**
@@ -107,43 +117,47 @@ public class GUIInicio extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnHistoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoriaActionPerformed
-        // TODO add your handling code here:
+        GUIHistoria demo = new GUIHistoria();
+        demo.setVisible(true);
+        demo.setLocationRelativeTo(null);
+
+        this.setVisible(false);
+        sonido.click();
+        sonido.detenerFondo();
     }//GEN-LAST:event_btnHistoriaActionPerformed
 
     private void btnJugarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnJugarActionPerformed
-       int idCombo = comboColor.getSelectedIndex();
-       int colorId = 0;
-       
-       if (idCombo == 0 ){
-       colorId = 0;//rojo
-       }
-       else if(idCombo==1){
-           colorId= 1;//amarillo
-       }else if (idCombo== 2){
-           colorId = 2;
-       }else {
-           colorId = 3;
-       }
+        int idCombo = comboColor.getSelectedIndex();
+        int iDColor = 0;
 
-
-
-//los colores que faltan IMPORTANTE
-       ControladorJuego control = new ControladorJugador (colorId);
-       GUIJuego juego= new GUIJuego(control);
-       juego.setLocationRelativeTo(null);
-       juego.setVisible(true);
-       
-//       new controller.ControladorJuego(juego.getPanelTablero(),juego.getPanelControl(), colorId);
-//       new controller.ControladorJuego(juego.getPanelControl1(),juego.getPanelTablero1(), colorId);
-       this.setVisible(false);
+        //los colores que faltan IMPORTANTE
+        ControladorJuego control = new ControladorJuego(iDColor);
+        GUIJuego juego = new GUIJuego(control);
+        juego.setLocationRelativeTo(null);
+        juego.setVisible(true);
+        this.setVisible(false);
     }//GEN-LAST:event_btnJugarActionPerformed
 
     private void btnCreditosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCreditosActionPerformed
-        // TODO add your handling code here:
+        GUICreditos demo = new GUICreditos();
+        demo.setVisible(true);
+        demo.setLocationRelativeTo(null);
+
+        this.setVisible(false);
+
+        sonido.click();
+        sonido.detenerFondo();
     }//GEN-LAST:event_btnCreditosActionPerformed
 
     private void btnInstrucionesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInstrucionesActionPerformed
-        // TODO add your handling code here:
+            GUIInstruciones demo = new GUIInstruciones();
+            demo.setVisible(true);
+            demo.setLocationRelativeTo(null);
+
+            this.setVisible(false);
+            sonido.click();
+            sonido.detenerFondo();
+       
     }//GEN-LAST:event_btnInstrucionesActionPerformed
 
 

@@ -11,26 +11,16 @@ import java.util.Random;
  * @author tamara
  */
 public class Dado {
+
     private Random random;
-    private int numero;
-    private CoordenadasHome home;
-    
-    //constructor
-    public Dado(Random random, int numero) {
-        this.random = random;
-        this.numero = numero;
+
+    public Dado() {
+        random = new Random();
     }
 
     public int lanzar() {
-        numero = random.nextInt(6) + 1;
-//        System.out.println("Sacó: " + numero);
-        return numero;
+        return random.nextInt(6) + 1;
+
     }
 
-    public int getValorActual() {
-        return numero;
-    }
-    
-    
-;
 }

@@ -15,6 +15,7 @@ public class GUIJuego extends javax.swing.JFrame {
    
     public GUIJuego(ControladorJuego controlador) {
         initComponents();
+        controlador.conectarVistas(panelControl1, panelTablero1);
     }
 
     public PanelControl getPanelControl1() {

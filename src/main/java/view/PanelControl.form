@@ -113,11 +113,17 @@
       <Properties>
         <Property name="text" type="java.lang.String" value="Puntos J:"/>
       </Properties>
+      <Events>
+        <EventHandler event="ancestorAdded" listener="javax.swing.event.AncestorListener" parameters="javax.swing.event.AncestorEvent" handler="txtPuntosJugadorAncestorAdded"/>
+      </Events>
     </Component>
     <Component class="javax.swing.JLabel" name="txtPuntosOponente">
       <Properties>
         <Property name="text" type="java.lang.String" value="Puntos o: "/>
       </Properties>
+      <Events>
+        <EventHandler event="ancestorAdded" listener="javax.swing.event.AncestorListener" parameters="javax.swing.event.AncestorEvent" handler="txtPuntosOponenteAncestorAdded"/>
+      </Events>
     </Component>
   </SubComponents>
 </Form>

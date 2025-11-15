@@ -54,7 +54,7 @@ public class Reglas {
         return indice;
     }
 
-    public boolean posicionFichaentrada(int colorId, int indice, int valorDado) {
+    public boolean posicionFichaEntrada(int colorId, int indice, int valorDado) {
         int i;
         if (valorDado > 0) {
             for (i = 1; i <= valorDado; i++) {

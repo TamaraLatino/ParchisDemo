@@ -66,9 +66,9 @@ public class PanelTablero extends javax.swing.JPanel {
         imgFichaAzul.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Imágenes de referencia-20251014/FichaAzul.png"))); // NOI18N
         add(imgFichaAzul, new org.netbeans.lib.awtextra.AbsoluteConstraints(390, 90, -1, -1));
 
-        imgTablero.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Imágenes de referencia-20251014/tablerografico.png"))); // NOI18N
+        imgTablero.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/Imágenes de referencia-20251014/Tablero parchis Tami.png"))); // NOI18N
         imgTablero.setToolTipText("");
-        add(imgTablero, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 20, -1, -1));
+        add(imgTablero, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 0, -1, -1));
     }// </editor-fold>//GEN-END:initComponents
 public void moverFicha(int colorId, int x, int y)
 {           

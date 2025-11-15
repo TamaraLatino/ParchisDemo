@@ -44,6 +44,24 @@ public class PanelControl extends javax.swing.JPanel {
     public void setTxtTiempo(int valor) {
         txtTiempo.setText("Tiempo:" + valor);
     }
+
+    public void setTxtPuntosJugador(int valor) {
+//        this.txtPuntosJugador = txtPuntosJugador;
+         txtPuntosJugador.setText("Tiempo:" + valor);
+    }
+
+    public void setTxtPuntosOponente( int valor) {
+//        this.txtPuntosOponente = txtPuntosOponente;
+          txtPuntosOponente.setText("Tiempo:" + valor);
+    }
+
+    public JLabel getTxtPuntosJugador() {
+        return txtPuntosJugador;
+    }
+
+    public JLabel getTxtPuntosOponente() {
+        return txtPuntosOponente;
+    }
    
     
     
@@ -73,8 +91,26 @@ public class PanelControl extends javax.swing.JPanel {
         txtTiempo.setText("Tiempo: ");
 
         txtPuntosJugador.setText("Puntos J:");
+        txtPuntosJugador.addAncestorListener(new javax.swing.event.AncestorListener() {
+            public void ancestorAdded(javax.swing.event.AncestorEvent evt) {
+                txtPuntosJugadorAncestorAdded(evt);
+            }
+            public void ancestorMoved(javax.swing.event.AncestorEvent evt) {
+            }
+            public void ancestorRemoved(javax.swing.event.AncestorEvent evt) {
+            }
+        });
 
         txtPuntosOponente.setText("Puntos o: ");
+        txtPuntosOponente.addAncestorListener(new javax.swing.event.AncestorListener() {
+            public void ancestorAdded(javax.swing.event.AncestorEvent evt) {
+                txtPuntosOponenteAncestorAdded(evt);
+            }
+            public void ancestorMoved(javax.swing.event.AncestorEvent evt) {
+            }
+            public void ancestorRemoved(javax.swing.event.AncestorEvent evt) {
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -128,6 +164,14 @@ public class PanelControl extends javax.swing.JPanel {
                 .addContainerGap(68, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void txtPuntosJugadorAncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_txtPuntosJugadorAncestorAdded
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPuntosJugadorAncestorAdded
+
+    private void txtPuntosOponenteAncestorAdded(javax.swing.event.AncestorEvent evt) {//GEN-FIRST:event_txtPuntosOponenteAncestorAdded
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtPuntosOponenteAncestorAdded
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

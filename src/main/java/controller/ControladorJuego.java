@@ -4,238 +4,374 @@
  */
 package controller;
 
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.*;
-import java.awt.*;
-import static java.lang.Math.random;
-import static java.lang.StrictMath.random;
-import java.util.Random;
-import model.Colores;
-import model.Coordenadas;
-import model.CoordenadasHome;
-import model.Dado;
-import model.Ficha;
-import model.Reglas;
-import model.TableroCoordenadas;
-import view.GUIJuego;
-import view.PanelControl;
-import view.PanelTablero;
+import javax.swing.Timer;
+import model.*;
+import view.*;
 
+/**
+ *
+ * @author tamara
+ *
+ */
 public class ControladorJuego implements ActionListener {
 
-    //atributos tipo objeto
-    private GUIJuego gui;
+    // ---- vista ----
     private PanelControl panelControl;
     private PanelTablero panelTablero;
 
-    //atributos tipo objeto de las clases de coordenadas
+    // ---- modelo ----
     private TableroCoordenadas tablero;
     private CoordenadasHome home;
     private Reglas reglas;
     private Colores colores;
     private Dado dado;
 
-    
-
-    //atributos de tipo objeto (clase Ficha) ♡₊˚ ・₊✧ 
     private Ficha jugador;
     private Ficha oponente;
 
-    //identifican el color de las fichas de ambos jugadores ♡₊˚ ・₊✧ 
+    // ---- colores ----
     private int colorJugadorId;
     private int colorOponenteId;
 
-    //Este atributo nos ayuda a identificar el turno del jugador 🎀
-    private boolean turnoJugador = true;
+    // true = jugador, false = oponente
+    private boolean turno = true;
 
-    private Random random = new Random();
-    private Dado dado = new Dado(random, 0);
-    private Colores colores = new Colores();
+    //Fase 3
+    // Timer de turno (cuenta regresiva)
+    private Temporizador temporizador;
+    // preguntas
+    private int facil = 1;
+    private int media = 2;
+    private int dificil = 3;
 
-    //constructor - Parametros , Panel, Control y Tablero, tiene una variable tipo entero para el color del jugador principal
-    public ControladorJuego(PanelControl panelControl, PanelTablero panelTablero, int pColorJugadorId) {
-        //Panel(viene del atributo  viene de los parametros)
-        this.panelControl = panelControl;
-        this.panelTablero = panelTablero;
-        this.colorJugadorId = colorJugadorId;
+// Preguntas
+    private Preguntas preguntas = new Preguntas();
+    //4 fase
+    private Sonidos sonido;
+    // constructor para identificar el color con un id
+    public ControladorJuego(int colorId) {
+        iniciarModelo();
 
+        // validamos el color para evitar errores (por si cae fuera de rango)
+        if (colorId < 0) {
+            colorJugadorId = 0;
+        } else if (colorId > 3) {
+            colorJugadorId = 3;
+        } else {
+            colorId = colorJugadorId;
+        }
+        colorOponenteId = emparejarColor(colorJugadorId);
+
+        jugador = new Ficha(colorJugadorId);
+        oponente = new Ficha(colorOponenteId);
+    }
+//Llamar al modelo desde un metodo
+
+    private void iniciarModelo() {
         tablero = new TableroCoordenadas();
         home = new CoordenadasHome();
+        reglas = new Reglas();
+        colores = new Colores();
+        dado = new Dado(); // usa lanzar()
+        //Fase3
+        preguntas = new Preguntas();
+        //fase 4 
+        sonido = new Sonidos();
+    }
 
-        //identifica lo sid de los colores que se seleccionaron ♡₊˚ ・₊✧ 
-        //rojo=0, amarillo=1, azul=2 y verde=3
-        colorJugadorId = pColorJugadorId;
-        if (colorJugadorId < 0) {
-            colorJugadorId = 0;
-        }
-        if (colorJugadorId > 3) {
-            colorJugadorId = 3;
-        }
+    //contar la vista a los paneles de la vista.
+    public void conectarVistas(PanelControl pc, PanelTablero pt) {
+        panelControl = pc;
+        panelTablero = pt;
 
-        //parejas (rojo y amarillo) , (azul y ver)
-        if (colorJugadorId == 0) {
-            colorOponenteId = 1;
-        } else if (colorJugadorId == 1) {
-            colorOponenteId = 0;
-        } else if (colorJugadorId == 2) {
-            colorOponenteId = 3;
-        } else if (colorJugadorId == 3) {
-            colorOponenteId = 2;
-        }
-        //se indique el color del jugador
-        jugador = new Ficha(colorJugadorId);
-        //se indica el color del oponente
-        oponente = new Ficha(colorOponenteId);
-
-        //listeners
-        //escuchan las acciones del boton dado
+        // listeners (el controlador escucha los botones)
         panelControl.getBtnDado().addActionListener(this);
-        //escucha las aciiones del boton reinicio
-        panelControl.getBtnDado().addActionListener(this);
+        panelControl.getBtnReinicio().addActionListener(this);
 
-        //ubicar la ficha en home
-        //identidica las coordenadas del jugador y del oponente rojo <-> amarillo, verde <->azul 
-        Coordenadas cJugador = home.getHome(colorJugadorId);//home es el esqiuinas de colores
-        //mover la ficha segun su color y su cooredenada
-        Coordenadas cOponente = home.getHome(colorOponenteId);
-        panelTablero.moverFicha(colorJugadorId, cJugador.getX(), cJugador.getY());
-        panelTablero.moverFicha(colorOponenteId, cJugador.getX(), cJugador.getY());
-        //aqui estamos llamando al metodo set del texto o label de turno disponible en el panel control
-        panelControl.setTextoTurno("Turno :" + new Colores().nombre(colorJugadorId));
-
-        //
+        // estado inicial en Interfaz gráfica
+        ubicarEnHome();
         panelControl.setNumeroDado(0);
+        panelControl.setTextoTurno(colores.nombre(colorJugadorId));
+        panelControl.setTxtPuntosJugador(jugador.getPuntos());
+        panelControl.setTxtPuntosOponente(oponente.getPuntos());
+        panelControl.setTxtTiempo(0);
+
+        // temporizador global de partida (cuenta hacia arriba)
+        temporizador = new Temporizador(panelControl);
+        temporizador.start();
+        
+         //fase 4
+         sonido.musicaFondo();
     }
 
-    //actualizacion del turno 🎀
-    public void actualizarTurno() {
-        //se crea esta variable para actualizar la informacion del turno segun el color 💌
-        String nombreTurno;
-        //Creamos un if para actuarlizar la  informacion del turnoJugador ♡₊˚ ・₊✧ 
-        if (turnoJugador) {
-            nombreTurno = colores.nombre(colorJugadorId);
+   
+    
+    
+    //Emparejamiento
+    // 0<->1 (rojo-amarillo), 2<->3 (azul-verde)
+    private int emparejarColor(int id) {
+        switch (id) {
+            case 0:
+                return 1;
+            case 1:
+                return 0;
+            case 2:
+                return 3;
+            default:
+                return 2;
+        }
+    }
+
+    private void ubicarEnHome() {
+        Coordenadas cj = home.getHome(colorJugadorId);
+        Coordenadas co = home.getHome(colorOponenteId);
+        panelTablero.moverFicha(colorJugadorId, cj.getX(), cj.getY());
+        panelTablero.moverFicha(colorOponenteId, co.getX(), co.getY());
+    }
+
+    //Operador logico de negacion !
+    private void cambiarTurnoYActualizar() {
+        // alternar turno
+        turno = !turno; // (sin operador ternario, estilo simple)
+        // actualizar label del turno
+        String nombre;
+        if (turno) {
+            nombre = colores.nombre(colorJugadorId);
         } else {
-            nombreTurno = colores.nombre(colorOponenteId);
+            nombre = colores.nombre(colorOponenteId);
         }
-        panelControl.setTextoTurno(nombreTurno);
-    }//fin del metodoactualizarTurno ♡₊˚ ・₊✧  ˖˳♡·˖ ִֶָ ⋆🌷͙⋆ ִֶָ˖·˳˖♡ ִ
-
-        public void alternarTurno(){
-        
-            if(turnoJugador){
-            actual = jugador;
-            colorId = 
-            }
-        
-        }
-    //
-    public void actualizarHomeGraficos() {
-        //ubicar la ficha en home ♡·˖ ִֶָ ⋆🌷͙⋆ ִֶָ˖·˳˖♡ ִ♡·˖ ִֶָ ⋆🌷͙⋆ ִֶָ˖·˳˖♡ ִ♡·˖ ִֶָ ⋆🌷͙⋆ ִֶָ˖·˳˖♡ ִ
-        //identidica las coordenadas del jugador y del oponente rojo <-> amarillo, verde <->azul 
-        Coordenadas cJugador = home.getHome(colorJugadorId);//home es el esqiuinas de colores
-        //mover la ficha segun su color y su cooredenada
-        Coordenadas cOponente = home.getHome(colorOponenteId);
-        panelTablero.moverFicha(colorJugadorId, cJugador.getX(), cJugador.getY());
-        panelTablero.moverFicha(colorOponenteId, cJugador.getX(), cJugador.getY());
+        panelControl.setTextoTurno(nombre);
     }
 
-//    public void reiniciar() {
-//        jugador.reset();
-//        oponente.reset();
-//        panelControl.setNumeroDado(0);
-//        actualizarHomeGraficos();
-//        actualizarTurno();
-//    }
+    // Metodo jugar, tiene la logica del juego
     public void jugar() {
-
-        //variable que viene de la clase para llamar el metodo ♡·˖ ִֶָ ⋆🌷͙⋆ ִֶָ˖·˳˖♡ ִ
-        int informacionDado = dado.lanzar();
-
-        //usamos el ser del numero dado que viene del panel control♡₊˚ ・₊✧  ˖˳
-        panelControl.setNumeroDado(informacionDado);
+        int textoDado = dado.lanzar();//usamos el metodo lanzar
+        panelControl.setNumeroDado(textoDado);
 
         Ficha actual;
-        int colorId;
+        int idColor;
 
-        if (turnoJugador) {
+        if (turno) {
             actual = jugador;
-            colorId = colorJugadorId;
+            idColor = colorJugadorId;
         } else {
             actual = oponente;
-            colorId = colorOponenteId;
+            idColor = colorOponenteId;
         }
-        //1) sale
-        if (actual.isPoseInicial()) {
-            //solo sale si el dado saca 5
-            if (reglas.salir(informacionDado)) {
-                //actual es la clase ficha . Los metodos que son aplicados
-                //Indice , setPosicionIncial, caminoWin,pasoWin
-                int exit = reglas.salidaId(colorId);
-                actual.setIndice(exit);
-                actual.setPoseInicial(false);
-                actual.setCaminoWin(false);
-                actual.setPasoWin(0);
-                pintarRecorridio(actual, colorId);
 
-            } else {
-                //metodo que existe en esta clase(Controlador)
-                actualizarTurno();
-                return;
-                //No esta en win todavia : sigue su recorrido
-            }
-        } else if (!actual.isCaminoWin()) {
-            //cruza la entrada a camino win ?
-            int d = actual.getIndice();
-            // si caoexactamente en la casilla de entrada a win 
-            if (reglas.entradaWin(colorId, d)) {
-                actual.setCaminoWin(true);
-                actual.setPasoWin(0);
-            }//termina el if if del else if
-            actualizarTurno();
+        int estado = obtenerEstado(actual); // 0=casa, 1=ruta, 2=win
+
+        switch (estado) {
+            case 0: // en casa
+                EnCasa(actual, idColor, textoDado);
+                break;
+            case 1: // en ruta
+                EnRuta(actual, idColor, textoDado);
+                break;
+            case 2: // en camino win
+                EnWin(actual, idColor, textoDado);
+                break;
+            default:
+                break;
+        }
+
+        cambiarTurnoYActualizar();
+    }
+
+    private int obtenerEstado(Ficha f) {
+        if (f.isPosicionInicial()) {
+            return 0; // casa
+        } else if (!f.isCaminoWin()) {
+            return 1; // ruta
+        } else {
+            return 2; // win
+        }
+    }
+
+    private void EnCasa(Ficha ficha, int idColor, int tiro) {
+        if (reglas.salir(tiro)) {
+            // al salir, recupera puntos iniciales
+            ficha.reiniciarPuntos();
+            panelControl.setTxtPuntosJugador(jugador.getPuntos());
+            panelControl.setTxtPuntosOponente(oponente.getPuntos());
+            //identificar las reglas
+            int salida = reglas.salidaId(idColor);
+            
+            ficha.setIndice(salida);
+            ficha.setPosicionInicial(false);
+            ficha.setCaminoWin(false);
+            ficha.setPasoWin(0);
+            moverFicha(ficha, idColor);
+
+            // en la salida (ruta) hay pregunta fácil
+            PreguntaFacil(ficha, idColor);
+        }
+        // si no sale, no se mueve (se cambia turno en jugar())
+    }
+
+    private void EnRuta(Ficha ficha, int idColor, int tiro) {
+        int desde = ficha.getIndice();
+
+        if (reglas.posicionFichaEntrada(idColor, desde, tiro)) {
+            // entra al camino WIN (sin preguntas intermedias)
+            entrarEnWin(ficha, idColor);
             return;
+        }
+        int nuevo = reglas.avanzar(desde, tiro);
+        ficha.setIndice(nuevo);
+        moverFicha(ficha, idColor);
+        // colisión en el arreglo principal
+        if (Colision()) {
+            PreguntaColisionMedia();
+            return;
+        }
+        // pregunta fácil en casilla normal
+        PreguntaFacil(ficha, idColor);
+    }
+//fase 2 y 3
 
-        }//cierra el else if
-        //step es la variable informacionando
-        //ya la ficha avanza por el camino win
-        int newStep = actual.getPasoWin() + informacionDado;
-        actual.setPasoWin(newStep);
-        pintarCaminoWin(actual, colorId, informacionDado);
+    private void EnWin(Ficha f, int idColor, int tiro) {
+        int largo = tablero.AvanzarFicha(idColor);
+        int next = f.getPasoWin() + tiro;
 
-        //HACER IMPORTANTE LO SIGUIENTE:
-//         1.Una verfificacion de que la ficha esta en la meta.        
-//         mandar un mensaje con un JOptopnpane
-        //ya llego a la mete
-        actualizarTurno();
-    }//cierra el metodo jugar
+        if (next >= largo) {
+            // META
+            Coordenadas m = tablero.getMetas(idColor);
+            panelTablero.moverFicha(idColor, m.getX(), m.getY());
+            f.setPasoWin(largo - 1);
 
-    public void pintarRecorridio(Ficha ficha, int colorId) {
-
-        Coordenadas c = tablero.getPosicion(ficha.getIndice());
-        panelTablero.moverFicha(colorId, c.getX(), c.getY());
-
+            // META: pregunta difícil; si falla, HOME
+            PreguntaConReglas(f, idColor, dificil, true);
+        } else {
+            f.setPasoWin(next);
+            moverFichaWin(f, idColor, next);
+            // Camino WIN intermedio: sin preguntas
+            PreguntaConReglas(f, idColor, media, true);
+        }
     }
 
-    private void pintarCaminoWin(Ficha ficha, int colorId, int steps) {
-        Coordenadas c = tablero.getCaminoWin(colorId, steps);
-        panelTablero.moverFicha(colorId, c.getX(), c.getY());
+    private void entrarEnWin(Ficha f, int idColor) {
+        f.setCaminoWin(true);
+        f.setPasoWin(0);
+        moverFichaWin(f, idColor, 0);
     }
 
+    private void moverFicha(Ficha f, int idColor) {
+        Coordenadas p = tablero.getPosicion(f.getIndice());
+        panelTablero.moverFicha(idColor, p.getX(), p.getY());
+    }
+
+    private void moverFichaWin(Ficha f, int idColor, int paso) {
+        Coordenadas p = tablero.getCaminoWin(idColor, paso);
+        panelTablero.moverFicha(idColor, p.getX(), p.getY());
+    }
+//fase3
+
+    private boolean Colision() {
+        if (jugador.isPosicionInicial() || oponente.isPosicionInicial()) {
+            return false;
+        }
+        if (jugador.isCaminoWin() || oponente.isCaminoWin()) {
+            return false;
+        }
+        return jugador.getIndice() == oponente.getIndice();
+    }
+
+    private void PreguntaColisionMedia() {
+        // la ficha alcanzada es la que NO movió
+        Ficha alcanzada;
+        int idAlcanzada;
+
+        if (turno) { // movió jugador
+            alcanzada = oponente;
+            idAlcanzada = colorOponenteId;
+        } else {
+            alcanzada = jugador;
+            idAlcanzada = colorJugadorId;
+        }
+
+        PreguntaConReglas(alcanzada, idAlcanzada, media, true); // si falla -> HOME
+    }
+
+    private void PreguntaFacil(Ficha f, int idColor) {
+        PreguntaConReglas(f, idColor, facil, false);
+    }
+
+    private void PreguntaConReglas(Ficha f, int idColor, int dificultad, boolean mandarHomeSiFalla) {
+        boolean escucha = preguntas.preguntaVF(dificultad);
+
+        if (escucha) {
+            // sumar puntos según dificultad
+            if (dificultad == facil) {
+                f.sumarPuntos(1);
+            } else if (dificultad == media) {
+                f.sumarPuntos(2);
+            } else {
+                f.sumarPuntos(3);
+            }
+             //despues del else de victoria
+            sonido.detenerFondo();
+            sonido.gana();
+            sonido.musicaFondo();
+        } else {
+            // restar puntos según dificultad
+            if (dificultad == facil) {
+                f.restarPuntos(1);
+            } else if (dificultad == media) {
+                f.restarPuntos(2);
+            } else {
+                f.restarPuntos(3);
+            }
+            //despues del else de derrota
+            sonido.detenerFondo();
+            sonido.gana();
+            sonido.musicaFondo();
+            
+            // si debe ir a home (meta/colisión) o se quedó sin puntos
+            if (mandarHomeSiFalla || f.sinPuntos()) {
+                f.enviarHome();
+                Coordenadas c = home.getHome(idColor);
+                panelTablero.moverFicha(idColor, c.getX(), c.getY());
+            }
+        }
+        // refrescar interfaz graficas de puntos
+        if (idColor == colorJugadorId) {
+            panelControl.setTxtPuntosJugador(f.getPuntos());
+        } else {
+            panelControl.setTxtPuntosOponente(f.getPuntos());
+        }
+    }
+
+    // Boton reiniciar y sus metodos
     public void reiniciar() {
         jugador.reset();
         oponente.reset();
         panelControl.setNumeroDado(0);
-        actualizarHomeGraficos();
-        actualizarTurno();
+        panelControl.setTxtPuntosJugador(jugador.getPuntos());
+        panelControl.setTxtPuntosOponente(oponente.getPuntos());
+        turno = true;
+        ubicarEnHome();
+        cambiarTurnoYActualizar();
+        temporizador.reniciar();
+        
+         //dfase 4 meodotodo reiniciar 
+            sonido.detenerFondo();
+            sonido.musicaFondo();
+            
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        // Aquí va la lógica que responde al evento
-        Object r = e.getSource();
-        if (r == panelControl.getBtnDado()) {
+        Object fuente = e.getSource();
+        if (fuente == panelControl.getBtnDado()) {
+            sonido.click();
             jugar();
-        } else if (r == panelControl.getBtnReinicio()) {
+        } else if (fuente == panelControl.getBtnReinicio()) {
+            
+            sonido.click();
             reiniciar();
         }
     }
